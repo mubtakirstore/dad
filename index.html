@@ -154,6 +154,10 @@ body.prelock .isldiv{margin-bottom:6px}
 .satbox{text-align:center;margin-top:16px;padding:12px;border-radius:20px;background:#FCFAFF;border:2px dashed #E9DFF5}.satbox b{display:block;font:800 17px 'Tajawal';color:#4A1F73;margin-bottom:6px}
 .sat{width:64px;height:64px;border-radius:50%;border:3px solid transparent;background:#fff;font-size:36px;margin:0 6px;box-shadow:0 4px 10px rgba(0,0,0,.08);transition:transform .2s}.sat.on{border-color:#E7B43C;transform:scale(1.18);background:#FFF6D6}
 .ico.fam{background:#FCE4EF;border-color:#D9467A;box-shadow:0 5px 0 #F0B5CB}
+.famband{display:flex;align-items:center;gap:12px;width:100%;max-width:460px;margin:16px auto 0;padding:12px 16px;border-radius:22px;background:linear-gradient(135deg,#FFE3EE,#FFF3D6);border:3px solid #D9467A;box-shadow:0 6px 0 #F0B5CB,0 0 0 0 rgba(217,70,122,.5);text-align:right;cursor:pointer;animation:famGlow 2.2s infinite}
+.famband .fb-ic{font-size:40px;flex:none;animation:pulse 2s infinite}.famband .fb-tx{flex:1;min-width:0}.famband b{display:block;font:800 18px 'Tajawal';color:#A9305C}.famband small{display:block;font:700 14px 'Tajawal';color:#7A5A10;margin-top:2px}.famband .fb-go{font-size:22px;color:#D9467A;flex:none}
+.famband:active{transform:translateY(3px);box-shadow:0 3px 0 #F0B5CB}
+@keyframes famGlow{0%{box-shadow:0 6px 0 #F0B5CB,0 0 0 0 rgba(217,70,122,.45)}70%{box-shadow:0 6px 0 #F0B5CB,0 0 0 14px rgba(217,70,122,0)}100%{box-shadow:0 6px 0 #F0B5CB,0 0 0 0 rgba(217,70,122,0)}}
 /* show screen */
 #s-show{padding:0;background:#1B0B2E}
 .show{position:relative;width:100%;min-height:100dvh;overflow:hidden;color:#fff}
@@ -1080,7 +1084,8 @@ function showSharePanel(txt){let p=$('sharePanel');if(p)p.remove();p=document.cr
 function drawCert(){try{if(photo&&crownImg){const sq=document.createElement('canvas');sq.width=sq.height=600;drawPhotoCrown(sq.getContext('2d'),0,0,600);S.crownPhoto=sq.toDataURL('image/jpeg',.85)}}catch(e){}const c=S.cert,f=c.g==='f',t=total();
  const starsWord=t>=3&&t<=10?'نجوم':'نجمة';
  card().innerHTML=`<div class="certL" id="certBox"><div class="certwait">🏅</div></div>
- <div class="icorow"><button class="ico" id="edit" aria-label="تعديل الاسم">✏️</button><button class="ico gold" id="saveImg" aria-label="حفظ الشهادة">💾</button><button class="ico gold" onclick="window.print()" aria-label="طباعة">🖨️</button><button class="ico fam" id="famBtn" aria-label="شهادة شكر للأسرة">👨‍👩‍👧</button><button class="ico em" data-back aria-label="المحطات">🏠</button></div>
+ <div class="icorow"><button class="ico" id="edit" aria-label="تعديل الاسم">✏️</button><button class="ico gold" id="saveImg" aria-label="حفظ الشهادة">💾</button><button class="ico gold" onclick="window.print()" aria-label="طباعة">🖨️</button><button class="ico em" data-back aria-label="المحطات">🏠</button></div>
+ <button class="famband" id="famBtn" aria-label="شهادة شكر للأسرة"><span class="fb-ic">👨‍👩‍👧</span><span class="fb-tx"><b>🎁 شهادة شكر لأسرة ${f?'البطلة':'البطل'}</b><small>اضغطوا هنا لحفظها 💌</small></span><span class="fb-go">⬅</span></button>
  <div class="satbox"><b>ما رأيك في الرحلة؟</b><div>${[[3,'😍'],[2,'🙂'],[1,'😐']].map(([v,e])=>`<button class="sat ${S.sat===v?'on':''}" data-sat="${v}">${e}</button>`).join('')}</div></div>
  <div style="text-align:center;margin-top:14px"><button class="btn qgo teachbtn" id="shTeach" aria-label="شارك إنجازك وشهادتك مع معلمتك">👩‍🏫📤</button><div class="teachlbl">شارك إنجازك وشهادتك مع معلمتك</div></div>`;
  certCanvas(c,f,t,starsWord).then(cv=>{const im=new Image();im.src=cv.toDataURL('image/jpeg',.92);im.alt='شهادة '+c.name;const bx=$('certBox');if(bx){bx.innerHTML='';bx.appendChild(im)}burst(120);sWin();say('مبروك! هذه شهادة تميّزك.');const k2=clipFor('احفظ شهادتك، وأرسلها لمعلمتك!');if(k2!=null)playClip(k2,true)});
@@ -1296,7 +1301,7 @@ async function famCanvas(){try{await document.fonts.ready}catch(e){}const c=S.ce
  {const hx=cx,hy=120,z=70;x.save();const hg=x.createLinearGradient(hx-z,hy,hx+z,hy+z*1.6);hg.addColorStop(0,'#F7A8C8');hg.addColorStop(1,'#D9467A');x.fillStyle=hg;x.shadowColor='rgba(217,70,122,.4)';x.shadowBlur=24;x.beginPath();x.moveTo(hx,hy+z*.45);x.bezierCurveTo(hx,hy,hx-z*1.1,hy,hx-z*1.1,hy+z*.5);x.bezierCurveTo(hx-z*1.1,hy+z*1.05,hx-z*.2,hy+z*1.35,hx,hy+z*1.7);x.bezierCurveTo(hx+z*.2,hy+z*1.35,hx+z*1.1,hy+z*1.05,hx+z*1.1,hy+z*.5);x.bezierCurveTo(hx+z*1.1,hy,hx,hy,hx,hy+z*.45);x.fill();x.restore()}
  x.fillStyle='#7B3FA6';x.font=F(800,96,HF);x.fillText('شهادة شكر وتقدير',cx,320);
  x.fillStyle='#E7B43C';x.fillRect(cx-160,385,320,6);
- x.fillStyle='#1F2A27';x.font=F(700,44);x.fillText((CLS&&CLS.g==='x'&&CLS.t)?`الشكر والتقدير من ${(tWord(CLS)?tWord(CLS)+' ':'')+nmJ(CLS.t)}`:`${CLS&&CLS.t?(tWord(CLS)+' '+nmJ(CLS.t)):'معلمة الفصل'} ${CLS&&CLS.g==='m'?'يتقدّم':'تتقدّم'} بالشكر والتقدير`,cx,470);
+ x.fillStyle='#1F2A27';{const tc=(S.cert&&S.cert.teacher)||'',tn=tc||(CLS&&CLS.t?nmJ(CLS.t):''),pl=/ و|[&＆]/.test(tn)||(CLS&&CLS.g==='x'&&!tc);let lb=tc?(pl?'المعلمات':((CLS&&CLS.g==='m')?'المعلم':'المعلمة')):(CLS&&CLS.t?tWord(CLS):'');lb=(lb||'').replace(/[:：]\s*$/,'');let line;if(!tn)line='معلمة الفصل تتقدّم بالشكر والتقدير';else if(pl)line=`الشكر والتقدير من ${lb?lb+' ':''}${tn}`;else line=`${lb?lb+' ':''}${tn} ${(CLS&&CLS.g==='m'&&!tc)?'يتقدّم':'تتقدّم'} بالشكر والتقدير`;let fs=44;x.font=F(700,fs);while(fs>28&&x.measureText(line).width>1300){fs-=2;x.font=F(700,fs)}x.fillText(line,cx,470)}
  x.font=F(700,44);x.fillText(`لأسرة ${f?'البطلة':'البطل'}`,cx,545);
  x.font=F(800,104,HF);const ng=x.createLinearGradient(cx-300,0,cx+300,0);ng.addColorStop(0,'#B8861B');ng.addColorStop(.5,'#E7B43C');ng.addColorStop(1,'#B8861B');x.fillStyle=ng;x.fillText(c.name||'',cx,650);
  x.fillStyle='#1F2A27';x.font=F(700,40);wrapT(x,`على دعمها وتشجيعها ${f?'لابنتها':'لابنها'} في رحلة «لغة الضاد» احتفاءً باليوم العالمي للغة العربية`,cx,765,1200,60);
