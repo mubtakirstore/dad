@@ -933,7 +933,7 @@ function startCrown(){camOff();if(!S.post){startQuiz('post','crown');return}$('p
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('phCap').click();return}
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:1280}},audio:false})}
   catch(err){toast('لم نتمكن من فتح الكاميرا، اختر صورة 📷');$('phCap').click();return}
-  const v=$('camV');v.srcObject=camStream;v.hidden=false;$('phImg').hidden=true;$('stEmpty').hidden=true;$('crImg').hidden=false;
+  const v=$('camV');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.muted=true;v.srcObject=camStream;v.hidden=false;try{const pp=v.play();if(pp&&pp.catch)pp.catch(()=>{})}catch(e){}v.onloadedmetadata=()=>{try{v.play()}catch(e){}};$('phImg').hidden=true;$('stEmpty').hidden=true;$('crImg').hidden=false;
   CR={x:.5,y:.2,s:.62,r:0};placeCrown();camUI(true);toast('👑⬇️🙂')};
  $('camStop').onclick=()=>{camOff();camUI(false);if(photo){$('phImg').hidden=false}else{$('stEmpty').hidden=false;$('crImg').hidden=true}};
  $('camShot').onclick=()=>{const b=$('camShot');b.disabled=true;let n=3;const cd=$('camCd');
@@ -1041,9 +1041,11 @@ function startCert(){$('playTitle').textContent='شهادتي';const c=S.cert;
  <div class="seg"><button class="lv ${c.g==='m'?'on':''}" data-g="m">طالب</button><button class="lv ${c.g==='f'?'on':''}" data-g="f">طالبة</button></div>
  <label for="cName">الاسم</label><input id="cName" maxlength="40" value="${esc(c.name)}" placeholder="اكتب اسمك هنا">
  <label for="cSchool">المدرسة (اختياري)</label><input id="cSchool" maxlength="60" value="${esc(c.school)}" placeholder="اسم المدرسة">
+ <label for="cTeach">اسم المعلمة / المعلم</label><input id="cTeach" maxlength="60" value="${esc(c.teacher||((typeof CLS!=='undefined'&&CLS&&CLS.t)?nmJ(CLS.t):''))}" placeholder="مثال: أ. نورة">
+ <label for="cLead">اسم قائد/ة المدرسة (اختياري)</label><input id="cLead" maxlength="60" value="${esc(c.lead||((typeof CLS!=='undefined'&&CLS&&CLS.p)?CLS.p:''))}" placeholder="مثال: أ. سارة">
  <button class="btn gold" id="mk" style="margin-top:8px">اصنع شهادتي</button></div>`;
  card().querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{c.g=b.dataset.g;card().querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b))});
- $('mk').onclick=()=>{c.name=$('cName').value.trim();c.school=$('cSchool').value.trim();if(!c.name){toast('اكتب اسمك أولًا');$('cName').focus();return}drawCert()};
+ $('mk').onclick=()=>{c.name=$('cName').value.trim();c.school=$('cSchool').value.trim();c.teacher=($('cTeach')||{value:''}).value.trim();c.lead=($('cLead')||{value:''}).value.trim();if(!c.name){toast('اكتب اسمك أولًا');$('cName').focus();return}drawCert()};
 }
 function achCode(){const ks=Object.keys(SKILLS),m=o=>o?ks.reduce((a,k,i)=>a+(o[k]?1<<i:0),0):32;
  let n=0n;const push=(v,b)=>{n=n*BigInt(b)+BigInt(v)};
@@ -1136,7 +1138,7 @@ async function certCanvas(c,f,t,sw){
  x.fillStyle='#0E7C66';x.font=F(800,46,HF);x.fillText('« لغتي هويتي… وبها أعبّر وأبدع »',cx,y+95);
  // signatures
  x.strokeStyle='#BFC9C4';x.lineWidth=3;x.setLineDash([10,8]);const s1=cx+250,s2=cx-250;[s1,s2].forEach(sx=>{x.beginPath();x.moveTo(sx-150,H-175);x.lineTo(sx+150,H-175);x.stroke()});x.setLineDash([]);
- x.fillStyle='#5B6662';x.font=F(700,32);{const tg=!CLS||CLS.g!=='m';x.fillText(tg?'المعلمة':'المعلم',s1,H-135);x.fillText(tg?'قائدة المدرسة':'قائد المدرسة',s2,H-135);if(CLS){x.fillStyle='#0E7C66';x.font=F(800,36,HF);if(CLS.t)x.fillText(nmJ(CLS.t),s1,H-200);if(CLS.p)x.fillText(CLS.p,s2,H-200)}}
+ x.fillStyle='#5B6662';x.font=F(700,32);{const tg=!CLS||CLS.g!=='m';x.fillText((((S.cert&&S.cert.teacher)||(CLS&&CLS.t)||'').match(/[&＆]| و/)?'المعلمات':(tg?'المعلمة':'المعلم')),s1,H-135);x.fillText(tg?'قائدة المدرسة':'قائد المدرسة',s2,H-135);{const ti=(typeof TD!=='undefined'&&TD.info)||{},tn=(S.cert&&S.cert.teacher)||(CLS&&CLS.t?nmJ(CLS.t):'')||(ti.T?nmJ(ti.T):''),ld=(S.cert&&S.cert.lead)||(CLS&&CLS.p)||ti.P||'';x.fillStyle='#0E7C66';const fit=t=>{let fs=36;x.font=F(800,fs,HF);while(fs>20&&x.measureText(t).width>320){fs-=2;x.font=F(800,fs,HF)}};if(tn){x.font=F(800,34,HF);if(x.measureText(tn).width>330&&tn.indexOf(' و')>0){const k=tn.indexOf(' و'),l1=tn.slice(0,k),l2=tn.slice(k+1);let fs=32;x.font=F(800,fs,HF);while(fs>20&&Math.max(x.measureText(l1).width,x.measureText(l2).width)>330){fs-=2;x.font=F(800,fs,HF)}x.fillText(l1,s1,H-240);x.fillText(l2,s1,H-200)}else{fit(tn);x.fillText(tn,s1,H-200)}}if(ld){fit(ld);x.fillText(ld,s2,H-200)}}}
  return cv}
 async function saveCertImage(c,f,t,sw){const cv=await certCanvas(c,f,t,sw);
  cv.toBlob(async blob=>{const name=`شهادة ${c.name}.png`;
